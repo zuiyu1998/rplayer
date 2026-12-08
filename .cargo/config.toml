@@ -1,0 +1,2 @@
+[env]
+FFMPEG_DIR = { value = "third_party/ffmpeg/ffmpeg-n9.1-latest-win64-lgpl-shared-9.1", relative = true }

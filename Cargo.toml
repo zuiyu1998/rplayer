@@ -1,0 +1,23 @@
+[package]
+name = "rplayer"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.1"
+description = "A minimal local video player built with Bevy and FFmpeg"
+
+[dependencies]
+anyhow = "1"
+bevy = { version = "0.20.1", default-features = false, features = ["2d", "ui", "default_font", "multi_threaded", "complex_script_segmentation"] }
+cpal = "0.18"
+crossbeam-channel = "0.5"
+ffmpeg-next = "9.1.0"
+ringbuf = "0.4"
+rfd = "0.18"
+thiserror = "2"
+tracing = "0.1"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3

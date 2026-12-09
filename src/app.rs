@@ -354,7 +354,6 @@ fn tick_playback(
     surface: Res<VideoSurface>,
     mut images: ResMut<Assets<Image>>,
     time: Res<Time>,
-    mut diagnostics_timer: Local<f32>,
 ) {
     let Some(mut session) = player.session.take() else {
         return;
@@ -378,17 +377,21 @@ fn tick_playback(
         }
     }
 
-    while let Some(frame) = session.try_recv_frame() {
+    // 只保持很短的前瞻，避免解码器跑得太快时把「已到期」的帧挤出队列。
+    let now = session.clock.now();
+    while player.pending.len() < 8 {
+        let Some(frame) = session.try_recv_frame() else {
+            break;
+        };
         if frame.generation != session.current_generation() {
             continue;
         }
-        player.pending.push_back(frame);
-        if player.pending.len() > 32 {
-            player.pending.pop_front();
+        if frame.pts + Duration::from_millis(200) < now {
+            continue;
         }
+        player.pending.push_back(frame);
     }
 
-    let now = session.clock.now();
     let mut chosen: Option<DecodedFrame> = None;
     loop {
         let eligible = player
@@ -403,6 +406,7 @@ fn tick_playback(
     }
 
     if let Some(frame) = chosen {
+        let pts = frame.pts;
         if let Some(handle) = &surface.image {
             if let Some(mut image) = images.get_mut(handle) {
                 image.data = Some(frame.rgba);
@@ -410,10 +414,10 @@ fn tick_playback(
         }
         if !session.started {
             session.started = true;
-            session.clock.anchor(frame.pts);
+            session.clock.anchor(pts);
             session.start();
             player.state = PlayerState::Playing;
-            tracing::info!(pts = ?frame.pts, "first frame presented");
+            tracing::info!(pts = ?pts, "first frame presented");
         }
     }
 
@@ -432,20 +436,6 @@ fn tick_playback(
         player.state = PlayerState::Ended;
         session.set_paused(true);
         tracing::info!(position = ?session.clock.now(), "playback ended");
-    }
-
-    *diagnostics_timer += time.delta_secs();
-    if *diagnostics_timer >= 1.0 {
-        *diagnostics_timer = 0.0;
-        tracing::info!(
-            clock = ?session.clock.now(),
-            generation = session.current_generation(),
-            video_eof = session.video_eof,
-            audio_eof = session.audio_eof,
-            pending = player.pending.len(),
-            state = ?player.state,
-            "playback tick"
-        );
     }
 
     player.session = Some(session);

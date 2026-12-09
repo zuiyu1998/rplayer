@@ -96,6 +96,7 @@ rplayer/
 ├── rust-toolchain.toml   # 锁定 Rust 1.97.1
 ├── build.rs              # 复制 FFmpeg DLL 到 target
 ├── .cargo/config.toml    # FFMPEG_DIR
+├── assets/fonts/         # Noto Sans CJK SC（OFL），通过 include_bytes! 内嵌进二进制
 ├── src/
 │   ├── main.rs           # 参数解析、--info / --selftest、Bevy App 组装
 │   ├── app.rs            # 资源、消息、打开/切换、呈现与结束检测

@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 use bevy::prelude::*;
-use bevy::text::FontSize;
+use bevy::text::{Font, FontSize};
 use bevy::ui::RelativeCursorPosition;
 use bevy::window::PrimaryWindow;
 
@@ -25,7 +25,13 @@ pub struct InfoText;
 #[derive(Component)]
 pub struct OverlayText;
 
-pub fn setup(mut commands: Commands) {
+pub fn setup(mut commands: Commands, mut fonts: ResMut<Assets<Font>>) {
+    // 内嵌 Noto Sans CJK SC（OFL），保证中文不依赖系统字体。
+    let font = fonts.add(Font::from_bytes(
+        include_bytes!("../assets/fonts/NotoSansCJKsc-Regular.otf").to_vec(),
+    ));
+    let font_text = font.clone();
+    let font_overlay = font.clone();
     commands.spawn((
         Node {
             position_type: PositionType::Absolute,
@@ -63,6 +69,7 @@ pub fn setup(mut commands: Commands) {
             (
                 Text::new("rplayer"),
                 TextFont {
+                    font: font_text.into(),
                     font_size: FontSize::Px(16.0),
                     ..default()
                 },
@@ -86,6 +93,7 @@ pub fn setup(mut commands: Commands) {
         children![(
             Text::new("拖入视频文件或按 Ctrl+O 打开"),
             TextFont {
+                font: font_overlay.into(),
                 font_size: FontSize::Px(20.0),
                 ..default()
             },

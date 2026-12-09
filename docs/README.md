@@ -24,6 +24,7 @@
 - 包名：`rplayer`，当前版本 `0.1.0`
 - 入口：`src/main.rs`
 - 定位：基于 **Bevy**（窗口/渲染/UI）与 **FFmpeg**（解复用/解码）的桌面播放器，音频输出用 `cpal`，文件对话框用 `rfd`
+- 界面字体：内嵌 **Noto Sans CJK SC**（OFL 1.1，`assets/fonts/`），保证中文不依赖系统字体
 - 当前状态：**MVP 已实现并可本机播放**（打开、播放/暂停、seek、音量/静音、全屏、Ctrl+O、切换文件、错误提示）。
   实现状态与已知限制见 [MVP 实现方案 §15](mvp-design.md)，环境与构建步骤见 [开发指南](development.md)
 
